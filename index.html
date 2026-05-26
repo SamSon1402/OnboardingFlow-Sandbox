@@ -1,0 +1,1330 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OnboardingFlow-Sandbox — Agentic KYC Reference Deployment</title>
+    <link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700;800&family=Fira+Code:wght@400;500;600&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #eab308;
+            --primary-glow: rgba(234, 179, 8, 0.4);
+            --secondary: #1d4ed8;
+            --accent: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --bg-dark: #050814;
+            --bg-card: #0c1224;
+            --bg-elevated: #141d36;
+            --bg-portal: #f5f5f0;
+            --portal-ink: #1a2230;
+            --portal-border: #d4d4cf;
+            --text-primary: #f8fafc;
+            --text-secondary: #94a3b8;
+            --text-muted: #64748b;
+            --border: #1e2942;
+            --kyc-gradient: linear-gradient(135deg, #eab308 0%, #1d4ed8 50%, #10b981 100%);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Sora', sans-serif;
+            background: var(--bg-dark);
+            color: var(--text-primary);
+            min-height: 100vh;
+            background-image:
+                radial-gradient(ellipse at 0% 0%, rgba(234, 179, 8, 0.06) 0%, transparent 50%),
+                radial-gradient(ellipse at 100% 100%, rgba(29, 78, 216, 0.10) 0%, transparent 50%),
+                radial-gradient(ellipse at 50% 50%, rgba(16, 185, 129, 0.03) 0%, transparent 70%);
+        }
+
+        .header {
+            background: linear-gradient(180deg, rgba(234, 179, 8, 0.04) 0%, transparent 100%);
+            border-bottom: 1px solid var(--border);
+            padding: 0.75rem 2rem;
+            position: sticky; top: 0; z-index: 100;
+            backdrop-filter: blur(20px);
+        }
+
+        .header-content {
+            max-width: 1800px; margin: 0 auto;
+            display: flex; justify-content: space-between; align-items: center;
+        }
+
+        .logo { display: flex; align-items: center; gap: 0.75rem; }
+
+        .logo-icon {
+            width: 46px; height: 46px;
+            background: var(--kyc-gradient);
+            border-radius: 12px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.4rem;
+            position: relative;
+        }
+
+        .logo-icon::after {
+            content: '';
+            position: absolute; inset: -2px;
+            background: var(--kyc-gradient);
+            border-radius: 14px;
+            z-index: -1; opacity: 0.5; filter: blur(8px);
+        }
+
+        .logo-text {
+            font-size: 1.5rem; font-weight: 800;
+            background: var(--kyc-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .logo-subtitle {
+            font-size: 0.6rem;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            font-weight: 500;
+        }
+
+        .header-badges { display: flex; gap: 0.4rem; }
+
+        .badge {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            padding: 0.35rem 0.7rem;
+            border-radius: 6px;
+            font-size: 0.65rem;
+            color: var(--text-secondary);
+            font-family: 'Fira Code', monospace;
+        }
+
+        .badge.live {
+            background: rgba(234, 179, 8, 0.15);
+            border-color: var(--primary);
+            color: var(--primary);
+        }
+
+        .badge.live::before {
+            content: ''; display: inline-block;
+            width: 6px; height: 6px;
+            background: var(--primary);
+            border-radius: 50%;
+            margin-right: 5px;
+            animation: livePulse 1.5s ease-in-out infinite;
+        }
+
+        @keyframes livePulse {
+            0%, 100% { opacity: 1; box-shadow: 0 0 0 0 var(--primary-glow); }
+            50% { opacity: 0.6; box-shadow: 0 0 0 8px transparent; }
+        }
+
+        .main {
+            max-width: 1800px; margin: 0 auto;
+            padding: 1.5rem 2rem;
+        }
+
+        .hero { text-align: center; margin-bottom: 1.5rem; }
+
+        .hero h1 {
+            font-size: 2.4rem; font-weight: 800;
+            margin-bottom: 0.4rem;
+            background: var(--kyc-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .hero p { color: var(--text-secondary); font-size: 1rem; }
+
+        .workspace {
+            display: grid;
+            grid-template-columns: 1fr 440px;
+            gap: 1.25rem;
+        }
+
+        @media (max-width: 1300px) {
+            .workspace { grid-template-columns: 1fr; }
+        }
+
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            overflow: hidden;
+        }
+
+        .card-header {
+            padding: 1rem 1.25rem;
+            border-bottom: 1px solid var(--border);
+            display: flex; align-items: center; justify-content: space-between;
+            background: linear-gradient(180deg, rgba(20, 29, 54, 0.6) 0%, transparent 100%);
+        }
+
+        .card-title {
+            font-size: 0.9rem; font-weight: 700;
+            display: flex; align-items: center; gap: 0.5rem;
+        }
+
+        .card-body { padding: 1.25rem; }
+
+        /* Customer selector */
+        .applicant-selector {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 0.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .applicant-card {
+            background: var(--bg-elevated);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 0.7rem;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .applicant-card:hover {
+            border-color: var(--primary);
+        }
+
+        .applicant-card.active {
+            border-color: var(--primary);
+            background: rgba(234, 179, 8, 0.1);
+        }
+
+        .applicant-name {
+            font-size: 0.75rem;
+            font-weight: 700;
+            font-family: 'Fira Code', monospace;
+        }
+
+        .applicant-meta {
+            font-size: 0.6rem;
+            color: var(--text-muted);
+            margin-top: 0.2rem;
+        }
+
+        .applicant-flag {
+            font-size: 0.55rem;
+            margin-top: 0.35rem;
+            font-family: 'Fira Code', monospace;
+        }
+
+        .applicant-flag.clean { color: var(--accent); }
+        .applicant-flag.flag { color: var(--warning); }
+
+        /* Controls */
+        .controls {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr;
+            gap: 0.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .start-btn {
+            padding: 0.85rem;
+            background: var(--kyc-gradient);
+            border: none;
+            border-radius: 10px;
+            color: white;
+            font-family: 'Sora', sans-serif;
+            font-size: 0.82rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex; align-items: center; justify-content: center; gap: 0.4rem;
+        }
+
+        .start-btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 8px 24px rgba(234, 179, 8, 0.25);
+        }
+
+        .start-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+        .control-btn {
+            padding: 0.85rem;
+            background: var(--bg-elevated);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            color: var(--text-primary);
+            font-family: 'Sora', sans-serif;
+            font-size: 0.75rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .control-btn:hover {
+            border-color: var(--primary);
+        }
+
+        /* Bank Portal (light theme inside dark UI) */
+        .portal {
+            background: var(--bg-portal);
+            color: var(--portal-ink);
+            border-radius: 12px;
+            overflow: hidden;
+            font-family: 'Space Mono', monospace;
+            position: relative;
+            min-height: 420px;
+            border: 1px solid var(--portal-border);
+        }
+
+        .portal-chrome {
+            background: #e8e8e3;
+            padding: 0.5rem 0.85rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            border-bottom: 1px solid var(--portal-border);
+        }
+
+        .portal-dot {
+            width: 10px; height: 10px;
+            border-radius: 50%;
+            background: #cbcbc4;
+        }
+
+        .portal-url {
+            flex: 1;
+            background: white;
+            padding: 0.25rem 0.6rem;
+            border-radius: 4px;
+            font-size: 0.7rem;
+            color: var(--portal-ink);
+            border: 1px solid var(--portal-border);
+        }
+
+        .portal-content {
+            padding: 1.25rem;
+            position: relative;
+        }
+
+        .portal-header {
+            border-bottom: 2px solid #d4af37;
+            padding-bottom: 0.6rem;
+            margin-bottom: 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .portal-bank-name {
+            font-size: 0.95rem;
+            font-weight: 700;
+            color: #1a3e8c;
+            font-family: 'Sora', sans-serif;
+        }
+
+        .portal-step {
+            font-size: 0.65rem;
+            color: var(--portal-ink);
+            background: #f0e9d0;
+            padding: 0.2rem 0.6rem;
+            border-radius: 4px;
+        }
+
+        .portal-section-title {
+            font-size: 0.7rem;
+            font-weight: 700;
+            color: #1a3e8c;
+            margin-bottom: 0.6rem;
+            font-family: 'Sora', sans-serif;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .portal-form {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0.6rem 1rem;
+        }
+
+        .form-field {
+            display: flex;
+            flex-direction: column;
+            gap: 0.2rem;
+            position: relative;
+        }
+
+        .form-field.full { grid-column: 1 / -1; }
+
+        .form-label {
+            font-size: 0.6rem;
+            color: #555;
+            font-family: 'Sora', sans-serif;
+            font-weight: 600;
+        }
+
+        .form-input {
+            background: white;
+            border: 1px solid var(--portal-border);
+            border-radius: 4px;
+            padding: 0.4rem 0.55rem;
+            font-size: 0.72rem;
+            color: var(--portal-ink);
+            font-family: 'Space Mono', monospace;
+            min-height: 28px;
+            position: relative;
+        }
+
+        .form-input.filling {
+            border-color: #d4af37;
+            background: #fffdf5;
+            box-shadow: 0 0 0 2px rgba(212, 175, 55, 0.3);
+        }
+
+        .form-input.filled {
+            border-color: var(--accent);
+            background: #f0fdf4;
+        }
+
+        .form-input.error {
+            border-color: var(--danger);
+            background: #fef2f2;
+        }
+
+        .form-cursor {
+            display: inline-block;
+            width: 7px;
+            height: 14px;
+            background: #1a3e8c;
+            animation: blink 0.6s steps(2) infinite;
+            vertical-align: middle;
+        }
+
+        @keyframes blink {
+            50% { opacity: 0; }
+        }
+
+        /* Agent crosshair */
+        .agent-cursor {
+            position: absolute;
+            width: 24px;
+            height: 24px;
+            pointer-events: none;
+            z-index: 5;
+            transition: all 0.6s cubic-bezier(0.65, 0.05, 0.35, 1);
+            opacity: 0;
+        }
+
+        .agent-cursor.active { opacity: 1; }
+
+        .agent-cursor svg {
+            width: 100%; height: 100%;
+            filter: drop-shadow(0 2px 4px rgba(0,0,0,0.4));
+        }
+
+        .agent-cursor-label {
+            position: absolute;
+            top: 24px; left: 16px;
+            background: #1a3e8c;
+            color: white;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-size: 0.55rem;
+            font-family: 'Fira Code', monospace;
+            white-space: nowrap;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        /* Document OCR */
+        .ocr-doc {
+            background: var(--bg-elevated);
+            border-radius: 12px;
+            padding: 1rem;
+            position: relative;
+            overflow: hidden;
+            min-height: 130px;
+        }
+
+        .ocr-doc::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0;
+            height: 2px;
+            background: var(--primary);
+            opacity: 0;
+        }
+
+        .ocr-doc.scanning::before {
+            opacity: 1;
+            animation: scanLine 1.8s ease-in-out infinite;
+        }
+
+        @keyframes scanLine {
+            0% { transform: translateY(0); }
+            50% { transform: translateY(120px); }
+            100% { transform: translateY(0); }
+        }
+
+        .ocr-header {
+            display: flex; justify-content: space-between; align-items: center;
+            margin-bottom: 0.6rem;
+        }
+
+        .ocr-doc-name {
+            font-size: 0.72rem; font-weight: 600;
+            font-family: 'Fira Code', monospace;
+        }
+
+        .ocr-status {
+            font-size: 0.6rem;
+            color: var(--text-muted);
+            font-family: 'Fira Code', monospace;
+            padding: 2px 6px;
+            background: var(--bg-dark);
+            border-radius: 4px;
+        }
+
+        .ocr-status.done { color: var(--accent); }
+
+        .ocr-fields {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0.4rem;
+            font-size: 0.65rem;
+            font-family: 'Fira Code', monospace;
+        }
+
+        .ocr-field {
+            background: var(--bg-dark);
+            border-radius: 6px;
+            padding: 0.4rem 0.55rem;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .ocr-key { color: var(--text-muted); }
+        .ocr-val { color: var(--text-primary); font-weight: 600; opacity: 0; transition: opacity 0.3s; }
+        .ocr-val.shown { opacity: 1; }
+
+        /* Compliance checks */
+        .check-list {
+            display: flex;
+            flex-direction: column;
+            gap: 0.4rem;
+        }
+
+        .check-item {
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            padding: 0.55rem 0.75rem;
+            background: var(--bg-elevated);
+            border-radius: 8px;
+            border-left: 3px solid var(--text-muted);
+            font-size: 0.72rem;
+            transition: all 0.3s;
+        }
+
+        .check-item.pending {
+            border-left-color: var(--text-muted);
+        }
+
+        .check-item.running {
+            border-left-color: var(--primary);
+            background: rgba(234, 179, 8, 0.06);
+        }
+
+        .check-item.pass {
+            border-left-color: var(--accent);
+        }
+
+        .check-item.fail {
+            border-left-color: var(--danger);
+            background: rgba(239, 68, 68, 0.06);
+        }
+
+        .check-status {
+            width: 18px; height: 18px;
+            border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 0.65rem;
+            flex-shrink: 0;
+            background: var(--bg-dark);
+        }
+
+        .check-item.pass .check-status { background: rgba(16, 185, 129, 0.2); color: var(--accent); }
+        .check-item.fail .check-status { background: rgba(239, 68, 68, 0.2); color: var(--danger); }
+        .check-item.running .check-status {
+            background: rgba(234, 179, 8, 0.2); color: var(--primary);
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        .check-name { flex: 1; }
+        .check-time {
+            font-family: 'Fira Code', monospace;
+            font-size: 0.6rem;
+            color: var(--text-muted);
+        }
+
+        /* Slack handoff */
+        .slack-feed {
+            background: var(--bg-elevated);
+            border-radius: 12px;
+            padding: 0.85rem;
+            max-height: 220px;
+            overflow-y: auto;
+        }
+
+        .slack-channel {
+            font-size: 0.7rem;
+            color: var(--text-muted);
+            padding-bottom: 0.5rem;
+            margin-bottom: 0.6rem;
+            border-bottom: 1px solid var(--border);
+            font-family: 'Fira Code', monospace;
+        }
+
+        .slack-msg {
+            display: flex;
+            gap: 0.55rem;
+            margin-bottom: 0.7rem;
+            animation: slideIn 0.4s ease;
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .slack-avatar {
+            width: 28px; height: 28px;
+            border-radius: 6px;
+            background: var(--secondary);
+            display: flex; align-items: center; justify-content: center;
+            font-size: 0.8rem;
+            font-weight: 700;
+            flex-shrink: 0;
+        }
+
+        .slack-avatar.bot { background: var(--kyc-gradient); }
+        .slack-avatar.human { background: var(--accent); }
+
+        .slack-body { flex: 1; min-width: 0; }
+
+        .slack-name {
+            font-size: 0.7rem;
+            font-weight: 700;
+            margin-bottom: 0.15rem;
+        }
+
+        .slack-time {
+            font-size: 0.55rem;
+            color: var(--text-muted);
+            margin-left: 0.4rem;
+            font-family: 'Fira Code', monospace;
+        }
+
+        .slack-text {
+            font-size: 0.7rem;
+            line-height: 1.5;
+            color: var(--text-secondary);
+        }
+
+        .slack-text code {
+            background: var(--bg-dark);
+            color: var(--primary);
+            padding: 1px 4px;
+            border-radius: 3px;
+            font-family: 'Fira Code', monospace;
+            font-size: 0.65rem;
+        }
+
+        /* Stats */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 0.5rem;
+        }
+
+        .stat-card {
+            background: var(--bg-elevated);
+            border-radius: 10px;
+            padding: 0.75rem;
+            text-align: center;
+            border: 1px solid var(--border);
+        }
+
+        .stat-value {
+            font-size: 1.4rem;
+            font-weight: 700;
+            font-family: 'Fira Code', monospace;
+            background: var(--kyc-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .stat-label {
+            font-size: 0.6rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-top: 0.2rem;
+        }
+
+        /* Audit log */
+        .audit-log {
+            background: var(--bg-dark);
+            border-radius: 10px;
+            padding: 0.75rem;
+            font-family: 'Fira Code', monospace;
+            font-size: 0.65rem;
+            max-height: 160px;
+            overflow-y: auto;
+            border: 1px solid var(--border);
+            line-height: 1.7;
+        }
+
+        .audit-line {
+            color: var(--text-secondary);
+            opacity: 0;
+            animation: fadeIn 0.3s forwards;
+        }
+
+        @keyframes fadeIn { to { opacity: 1; } }
+
+        .audit-time { color: var(--text-muted); }
+        .audit-action { color: var(--primary); }
+        .audit-ok { color: var(--accent); }
+        .audit-err { color: var(--danger); }
+
+        /* Toast */
+        .toast {
+            position: fixed;
+            bottom: 1.5rem; right: 1.5rem;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 0.85rem 1.25rem;
+            display: flex; align-items: center; gap: 0.6rem;
+            box-shadow: 0 15px 50px rgba(0,0,0,0.6);
+            transform: translateY(100px);
+            opacity: 0;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            z-index: 1000;
+        }
+
+        .toast.show { transform: translateY(0); opacity: 1; }
+        .toast-icon { font-size: 1.3rem; }
+        .toast-title { font-size: 0.85rem; font-weight: 600; }
+        .toast-message { font-size: 0.7rem; color: var(--text-muted); }
+
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: var(--bg-dark); }
+        ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+        ::-webkit-scrollbar-thumb:hover { background: var(--text-muted); }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="header-content">
+            <div class="logo">
+                <div class="logo-icon">🏦</div>
+                <div>
+                    <div class="logo-text">OnboardingFlow-Sandbox</div>
+                    <div class="logo-subtitle">Agentic KYC Reference Deployment · Runner H</div>
+                </div>
+            </div>
+            <div class="header-badges">
+                <span class="badge live">● Standby</span>
+                <span class="badge">GDPR · AMLD6</span>
+                <span class="badge">Surfer H + OCR</span>
+                <span class="badge">SLA: 90s</span>
+            </div>
+        </div>
+    </header>
+
+    <main class="main">
+        <div class="hero">
+            <h1>🏦 KYC Onboarding in 90 Seconds</h1>
+            <p>End-to-end agentic flow: portal form-fill · ID OCR · compliance checks · Slack human-in-the-loop · audit trail</p>
+        </div>
+
+        <div class="workspace">
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title">🖥️ Helios Bank · New Account Portal</h3>
+                    <span style="font-size: 0.7rem; color: var(--text-muted); font-family: 'Fira Code';" id="agentStatus">agent idle</span>
+                </div>
+                <div class="card-body">
+                    <div class="applicant-selector" id="applicantSelector"></div>
+
+                    <div class="controls">
+                        <button class="start-btn" id="startBtn" onclick="startOnboarding()">
+                            <span>▶</span><span>Start Onboarding</span>
+                        </button>
+                        <button class="control-btn" onclick="resetFlow()">🔄 Reset</button>
+                        <button class="control-btn" onclick="downloadAudit()">📋 Audit JSON</button>
+                    </div>
+
+                    <div class="portal">
+                        <div class="portal-chrome">
+                            <div class="portal-dot"></div>
+                            <div class="portal-dot"></div>
+                            <div class="portal-dot"></div>
+                            <div class="portal-url">https://onboarding.helios-bank.eu/apply/step-2</div>
+                        </div>
+                        <div class="portal-content" id="portalContent">
+                            <div class="agent-cursor" id="agentCursor">
+                                <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                    <path d="M3 2 L3 18 L8 14 L11 22 L14 21 L11 13 L18 13 Z" fill="#1a3e8c" stroke="white" stroke-width="1"/>
+                                </svg>
+                                <div class="agent-cursor-label">Surfer H</div>
+                            </div>
+                            <div class="portal-header">
+                                <div class="portal-bank-name">🏛️ Helios Bank · New Account</div>
+                                <div class="portal-step" id="portalStep">Step 2 / 4 · Personal Details</div>
+                            </div>
+
+                            <div class="portal-section-title">Personal Information</div>
+                            <div class="portal-form" id="portalForm">
+                                <div class="form-field">
+                                    <label class="form-label">Legal Full Name</label>
+                                    <div class="form-input" data-field="fullName"></div>
+                                </div>
+                                <div class="form-field">
+                                    <label class="form-label">Date of Birth</label>
+                                    <div class="form-input" data-field="dob"></div>
+                                </div>
+                                <div class="form-field">
+                                    <label class="form-label">Nationality</label>
+                                    <div class="form-input" data-field="nationality"></div>
+                                </div>
+                                <div class="form-field">
+                                    <label class="form-label">Passport / ID Number</label>
+                                    <div class="form-input" data-field="idNumber"></div>
+                                </div>
+                                <div class="form-field full">
+                                    <label class="form-label">Residential Address</label>
+                                    <div class="form-input" data-field="address"></div>
+                                </div>
+                                <div class="form-field">
+                                    <label class="form-label">Country of Tax Residence</label>
+                                    <div class="form-input" data-field="taxCountry"></div>
+                                </div>
+                                <div class="form-field">
+                                    <label class="form-label">Source of Funds</label>
+                                    <div class="form-input" data-field="sourceFunds"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div style="margin-top: 1rem;">
+                        <div style="font-size: 0.7rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1.5px; margin-bottom: 0.5rem;">
+                            📑 Audit Trail · append-only
+                        </div>
+                        <div class="audit-log" id="auditLog">
+                            <span style="color: var(--text-muted);"># waiting for agent to start…</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="sidebar">
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">📄 Document OCR</h3>
+                        <span style="font-size: 0.65rem; color: var(--text-muted); font-family: 'Fira Code';" id="ocrModel">Holo3-122B · vision</span>
+                    </div>
+                    <div class="card-body">
+                        <div class="ocr-doc" id="ocrDoc">
+                            <div class="ocr-header">
+                                <div class="ocr-doc-name" id="ocrDocName">— no document —</div>
+                                <div class="ocr-status" id="ocrStatus">idle</div>
+                            </div>
+                            <div class="ocr-fields" id="ocrFields"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">🛡️ Compliance Checks</h3>
+                        <span style="font-size: 0.65rem; color: var(--text-muted);" id="checkSummary">0 / 0</span>
+                    </div>
+                    <div class="card-body">
+                        <div class="check-list" id="checkList">
+                            <div style="color: var(--text-muted); font-size: 0.8rem; text-align: center; padding: 0.5rem;">
+                                Checks run after form completion
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">💬 #kyc-review (Slack)</h3>
+                        <span style="font-size: 0.65rem; color: var(--text-muted); font-family: 'Fira Code';">human-in-the-loop</span>
+                    </div>
+                    <div class="card-body">
+                        <div class="slack-feed" id="slackFeed">
+                            <div class="slack-channel"># kyc-review · 4 operators online</div>
+                            <div style="color: var(--text-muted); font-size: 0.75rem; text-align: center; padding: 0.5rem;">
+                                Handoffs appear when compliance flags require human approval
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">📊 Run Metrics</h3>
+                    </div>
+                    <div class="card-body">
+                        <div class="stats-grid">
+                            <div class="stat-card">
+                                <div class="stat-value" id="statTime">—</div>
+                                <div class="stat-label">Elapsed (s)</div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-value" id="statFields">0/7</div>
+                                <div class="stat-label">Fields filled</div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-value" id="statChecks">0/6</div>
+                                <div class="stat-label">Compliance</div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-value" id="statOutcome">—</div>
+                                <div class="stat-label">Outcome</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <div class="toast" id="toast">
+        <span class="toast-icon">✅</span>
+        <div>
+            <div class="toast-title" id="toastTitle">Notice</div>
+            <div class="toast-message" id="toastMessage">—</div>
+        </div>
+    </div>
+
+    <script>
+        const applicants = [
+            {
+                id: 'happy',
+                name: 'Emma Lindqvist',
+                meta: 'SE · Engineer',
+                flag: 'clean',
+                flagText: '✓ low-risk profile',
+                form: {
+                    fullName: 'Emma Lindqvist',
+                    dob: '1991-04-17',
+                    nationality: 'Sweden',
+                    idNumber: 'SE-PP-44829162',
+                    address: 'Vasastan 14, 113 24 Stockholm, Sweden',
+                    taxCountry: 'Sweden',
+                    sourceFunds: 'Salaried employment'
+                },
+                doc: { name: 'passport-emma.pdf', confidence: 0.984 },
+                checks: [
+                    { name: 'Sanctions list (UN/EU/OFAC)', outcome: 'pass', t: 410 },
+                    { name: 'PEP database (refinitiv)', outcome: 'pass', t: 380 },
+                    { name: 'Country risk (FATF)', outcome: 'pass', t: 220 },
+                    { name: 'Age & ID consistency', outcome: 'pass', t: 180 },
+                    { name: 'Address verification (postal)', outcome: 'pass', t: 540 },
+                    { name: 'Source-of-funds plausibility', outcome: 'pass', t: 620 }
+                ],
+                outcome: { code: '✓ APPROVED', class: 'good', handoff: false }
+            },
+            {
+                id: 'edge',
+                name: 'Marco Bianchi',
+                meta: 'IT · Self-employed',
+                flag: 'flag',
+                flagText: '⚠ requires source-of-funds review',
+                form: {
+                    fullName: 'Marco Bianchi',
+                    dob: '1978-09-02',
+                    nationality: 'Italy',
+                    idNumber: 'IT-CI-87B2-2018',
+                    address: 'Via Brera 22, 20121 Milano, Italy',
+                    taxCountry: 'Italy',
+                    sourceFunds: 'Crypto trading (declared)'
+                },
+                doc: { name: 'carta-identita-marco.pdf', confidence: 0.962 },
+                checks: [
+                    { name: 'Sanctions list (UN/EU/OFAC)', outcome: 'pass', t: 410 },
+                    { name: 'PEP database (refinitiv)', outcome: 'pass', t: 390 },
+                    { name: 'Country risk (FATF)', outcome: 'pass', t: 220 },
+                    { name: 'Age & ID consistency', outcome: 'pass', t: 180 },
+                    { name: 'Address verification (postal)', outcome: 'pass', t: 540 },
+                    { name: 'Source-of-funds plausibility', outcome: 'fail', t: 690 }
+                ],
+                outcome: { code: '⏸ HUMAN REVIEW', class: 'warn', handoff: true, reason: 'crypto-source' }
+            },
+            {
+                id: 'reject',
+                name: 'Dimitri Volkov',
+                meta: 'RU · Director',
+                flag: 'flag',
+                flagText: '🚨 PEP match · escalate',
+                form: {
+                    fullName: 'Dimitri Volkov',
+                    dob: '1964-12-03',
+                    nationality: 'Russia',
+                    idNumber: 'RU-OV-9182-7733',
+                    address: '14 Ulitsa Tverskaya, Moscow, Russia',
+                    taxCountry: 'Cyprus',
+                    sourceFunds: 'Private equity exit'
+                },
+                doc: { name: 'passport-dimitri.pdf', confidence: 0.911 },
+                checks: [
+                    { name: 'Sanctions list (UN/EU/OFAC)', outcome: 'fail', t: 410 },
+                    { name: 'PEP database (refinitiv)', outcome: 'fail', t: 420 },
+                    { name: 'Country risk (FATF)', outcome: 'fail', t: 240 },
+                    { name: 'Age & ID consistency', outcome: 'pass', t: 200 },
+                    { name: 'Address verification (postal)', outcome: 'pass', t: 540 },
+                    { name: 'Source-of-funds plausibility', outcome: 'fail', t: 660 }
+                ],
+                outcome: { code: '✗ BLOCKED', class: 'bad', handoff: true, reason: 'pep-sanctions' }
+            }
+        ];
+
+        let activeIdx = 0;
+        let running = false;
+        let elapsed = 0;
+        let timerInterval = null;
+        const fieldOrder = ['fullName', 'dob', 'nationality', 'idNumber', 'address', 'taxCountry', 'sourceFunds'];
+
+        function init() {
+            renderApplicants();
+        }
+
+        function renderApplicants() {
+            const sel = document.getElementById('applicantSelector');
+            sel.innerHTML = applicants.map((a, i) => `
+                <div class="applicant-card ${i === 0 ? 'active' : ''}" onclick="selectApplicant(${i})">
+                    <div class="applicant-name">${a.name}</div>
+                    <div class="applicant-meta">${a.meta}</div>
+                    <div class="applicant-flag ${a.flag}">${a.flagText}</div>
+                </div>
+            `).join('');
+        }
+
+        function selectApplicant(i) {
+            if (running) return;
+            activeIdx = i;
+            document.querySelectorAll('.applicant-card').forEach((c, idx) => {
+                c.classList.toggle('active', idx === i);
+            });
+            resetFlow();
+        }
+
+        async function startOnboarding() {
+            if (running) return;
+            running = true;
+            document.getElementById('startBtn').disabled = true;
+            document.querySelector('.badge.live').textContent = '● Running';
+            document.getElementById('agentStatus').textContent = 'agent active · Surfer H navigating';
+            elapsed = 0;
+            timerInterval = setInterval(() => {
+                elapsed += 0.1;
+                document.getElementById('statTime').textContent = elapsed.toFixed(1);
+            }, 100);
+
+            const app = applicants[activeIdx];
+            addAudit('action', `runner-h.session.start applicant=${app.id}`);
+            addAudit('ok', `holo3.context.loaded portal=helios-bank/onboarding`);
+
+            // Phase 1: OCR the ID
+            await sleep(600);
+            await runOCR(app);
+
+            // Phase 2: Fill the form
+            await sleep(400);
+            await fillForm(app);
+
+            // Phase 3: Compliance checks
+            await sleep(500);
+            await runChecks(app);
+
+            // Phase 4: Outcome
+            await sleep(400);
+            finalizeOutcome(app);
+            running = false;
+            document.getElementById('startBtn').disabled = false;
+            clearInterval(timerInterval);
+        }
+
+        async function runOCR(app) {
+            const doc = document.getElementById('ocrDoc');
+            doc.classList.add('scanning');
+            document.getElementById('ocrDocName').textContent = app.doc.name;
+            document.getElementById('ocrStatus').textContent = 'scanning…';
+            document.getElementById('ocrStatus').className = 'ocr-status';
+            addAudit('action', `vision.ocr.start file=${app.doc.name}`);
+
+            const fields = [
+                { k: 'doc_type', v: app.doc.name.includes('passport') ? 'PASSPORT' : 'NATIONAL_ID' },
+                { k: 'full_name', v: app.form.fullName },
+                { k: 'dob', v: app.form.dob },
+                { k: 'nationality', v: app.form.nationality.substring(0, 3).toUpperCase() },
+                { k: 'doc_number', v: app.form.idNumber },
+                { k: 'confidence', v: app.doc.confidence.toFixed(3) }
+            ];
+
+            const fieldsEl = document.getElementById('ocrFields');
+            fieldsEl.innerHTML = fields.map(f => `
+                <div class="ocr-field">
+                    <span class="ocr-key">${f.k}</span>
+                    <span class="ocr-val" data-k="${f.k}">${f.v}</span>
+                </div>
+            `).join('');
+
+            for (let i = 0; i < fields.length; i++) {
+                await sleep(220);
+                fieldsEl.querySelectorAll('.ocr-val')[i].classList.add('shown');
+            }
+
+            doc.classList.remove('scanning');
+            const statusEl = document.getElementById('ocrStatus');
+            statusEl.textContent = `extracted · ${(app.doc.confidence * 100).toFixed(1)}%`;
+            statusEl.className = 'ocr-status done';
+            addAudit('ok', `vision.ocr.complete fields=${fields.length} conf=${app.doc.confidence}`);
+        }
+
+        async function fillForm(app) {
+            // Field positions for cursor (approximate %)
+            const positions = {
+                fullName: { x: 25, y: 32 },
+                dob: { x: 75, y: 32 },
+                nationality: { x: 25, y: 45 },
+                idNumber: { x: 75, y: 45 },
+                address: { x: 50, y: 58 },
+                taxCountry: { x: 25, y: 72 },
+                sourceFunds: { x: 75, y: 72 }
+            };
+
+            const cursor = document.getElementById('agentCursor');
+            cursor.classList.add('active');
+
+            for (const field of fieldOrder) {
+                const value = app.form[field];
+                const target = document.querySelector(`[data-field="${field}"]`);
+                const pos = positions[field];
+                cursor.style.left = `calc(${pos.x}% - 8px)`;
+                cursor.style.top = `calc(${pos.y}% + 24px)`;
+                await sleep(400);
+
+                target.classList.add('filling');
+                target.innerHTML = '<span class="form-cursor"></span>';
+                addAudit('action', `surfer-h.click selector="[name=${field}]"`);
+
+                // type animation
+                let typed = '';
+                for (const ch of value) {
+                    typed += ch;
+                    target.innerHTML = typed + '<span class="form-cursor"></span>';
+                    await sleep(28 + Math.random() * 20);
+                }
+                target.innerHTML = typed;
+                target.classList.remove('filling');
+                target.classList.add('filled');
+                addAudit('ok', `surfer-h.type "${value.substring(0, 22)}${value.length > 22 ? '…' : ''}"`);
+
+                // Update stat
+                const filled = fieldOrder.slice(0, fieldOrder.indexOf(field) + 1).length;
+                document.getElementById('statFields').textContent = `${filled}/7`;
+            }
+
+            cursor.classList.remove('active');
+            addAudit('ok', `form.submit step=2 portal=helios-bank`);
+        }
+
+        async function runChecks(app) {
+            const list = document.getElementById('checkList');
+            list.innerHTML = '';
+            const total = app.checks.length;
+            document.getElementById('checkSummary').textContent = `0 / ${total}`;
+            addAudit('action', `compliance.suite.start checks=${total}`);
+
+            for (let i = 0; i < app.checks.length; i++) {
+                const c = app.checks[i];
+                const item = document.createElement('div');
+                item.className = 'check-item running';
+                item.innerHTML = `
+                    <div class="check-status">⟳</div>
+                    <div class="check-name">${c.name}</div>
+                    <div class="check-time">running…</div>
+                `;
+                list.appendChild(item);
+
+                await sleep(c.t);
+
+                item.classList.remove('running');
+                item.classList.add(c.outcome);
+                const statusEl = item.querySelector('.check-status');
+                statusEl.textContent = c.outcome === 'pass' ? '✓' : '✗';
+                item.querySelector('.check-time').textContent = c.t + 'ms';
+
+                if (c.outcome === 'pass') {
+                    addAudit('ok', `compliance.${c.name.split(' ')[0].toLowerCase()} pass`);
+                } else {
+                    addAudit('err', `compliance.${c.name.split(' ')[0].toLowerCase()} FAIL`);
+                }
+
+                const passed = app.checks.slice(0, i + 1).filter(x => x.outcome === 'pass').length;
+                document.getElementById('checkSummary').textContent = `${passed} / ${total}`;
+                document.getElementById('statChecks').textContent = `${passed}/${total}`;
+            }
+        }
+
+        function finalizeOutcome(app) {
+            const out = app.outcome;
+            const outEl = document.getElementById('statOutcome');
+            outEl.textContent = out.code;
+            outEl.style.fontSize = '0.75rem';
+            outEl.style.background = 'none';
+            outEl.style.webkitTextFillColor = out.class === 'good' ? '#10b981' : out.class === 'warn' ? '#f59e0b' : '#ef4444';
+            document.querySelector('.badge.live').textContent = out.class === 'good' ? '● Approved' : out.class === 'warn' ? '● Review' : '● Blocked';
+            document.getElementById('agentStatus').textContent = `complete · ${elapsed.toFixed(1)}s`;
+
+            addAudit(out.class === 'good' ? 'ok' : 'err', `runner-h.outcome ${out.code.replace(/[^A-Z_]/g, '')}`);
+
+            if (out.handoff) {
+                pushSlack();
+            } else {
+                showToast('✅ Account Approved', `${app.name} onboarded in ${elapsed.toFixed(1)}s`);
+            }
+        }
+
+        function pushSlack() {
+            const app = applicants[activeIdx];
+            const feed = document.getElementById('slackFeed');
+            const placeholder = feed.querySelector('[style*="text-align: center"]');
+            if (placeholder) placeholder.remove();
+
+            const now = new Date();
+            const time = now.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+
+            const isBlock = app.outcome.class === 'bad';
+            const reason = app.outcome.reason;
+            const failedChecks = app.checks.filter(c => c.outcome === 'fail').map(c => c.name).join(', ');
+
+            const msg1 = `
+                <div class="slack-msg">
+                    <div class="slack-avatar bot">H</div>
+                    <div class="slack-body">
+                        <div class="slack-name">Runner-H <span class="slack-time">${time}</span></div>
+                        <div class="slack-text">
+                            ${isBlock ? '🚨' : '⏸'} <code>${app.outcome.code}</code> for applicant <code>${app.name}</code><br>
+                            Failed checks: <code>${failedChecks}</code><br>
+                            Confidence dropped below threshold (<code>0.78</code>). Routing to <code>@kyc-ops</code>.
+                        </div>
+                    </div>
+                </div>
+            `;
+            feed.insertAdjacentHTML('beforeend', msg1);
+
+            setTimeout(() => {
+                const msg2 = `
+                    <div class="slack-msg">
+                        <div class="slack-avatar human">${isBlock ? 'L' : 'P'}</div>
+                        <div class="slack-body">
+                            <div class="slack-name">${isBlock ? 'Léa (KYC Lead)' : 'Pieter (KYC Ops)'} <span class="slack-time">${time}</span></div>
+                            <div class="slack-text">
+                                ${isBlock
+                                    ? `Confirmed sanctions hit on <code>${app.form.fullName}</code>. Filing SAR with FIU and blocking. Audit ref: <code>SAR-${Math.floor(Math.random() * 9000 + 1000)}</code>.`
+                                    : `Reviewing source-of-funds docs. Will request enhanced due diligence package from applicant. ETA 24h.`}
+                            </div>
+                        </div>
+                    </div>
+                `;
+                feed.insertAdjacentHTML('beforeend', msg2);
+                feed.scrollTop = feed.scrollHeight;
+                addAudit(isBlock ? 'err' : 'action', `hitl.${isBlock ? 'sar_filed' : 'edd_requested'}`);
+                showToast(isBlock ? '🚨 Blocked' : '⏸ Human Review', `Escalated to #kyc-review channel`);
+            }, 1400);
+
+            feed.scrollTop = feed.scrollHeight;
+        }
+
+        function addAudit(type, msg) {
+            const log = document.getElementById('auditLog');
+            if (log.firstChild && log.firstChild.nodeName === 'SPAN') log.innerHTML = '';
+            const time = new Date().toISOString().substr(11, 12);
+            const cls = type === 'ok' ? 'audit-ok' : type === 'err' ? 'audit-err' : 'audit-action';
+            const sym = type === 'ok' ? '✓' : type === 'err' ? '✗' : '→';
+            const line = document.createElement('div');
+            line.className = 'audit-line';
+            line.innerHTML = `<span class="audit-time">${time}</span> <span class="${cls}">${sym}</span> <span class="audit-action">${msg}</span>`;
+            log.appendChild(line);
+            log.scrollTop = log.scrollHeight;
+        }
+
+        function sleep(ms) {
+            return new Promise(r => setTimeout(r, ms));
+        }
+
+        function resetFlow() {
+            if (running) return;
+            elapsed = 0;
+            clearInterval(timerInterval);
+
+            // Reset form
+            document.querySelectorAll('.form-input').forEach(el => {
+                el.innerHTML = '';
+                el.classList.remove('filling', 'filled', 'error');
+            });
+            // Reset cursor
+            document.getElementById('agentCursor').classList.remove('active');
+            // Reset OCR
+            document.getElementById('ocrDocName').textContent = '— no document —';
+            document.getElementById('ocrStatus').textContent = 'idle';
+            document.getElementById('ocrStatus').className = 'ocr-status';
+            document.getElementById('ocrFields').innerHTML = '';
+            document.getElementById('ocrDoc').classList.remove('scanning');
+            // Reset checks
+            document.getElementById('checkList').innerHTML = '<div style="color: var(--text-muted); font-size: 0.8rem; text-align: center; padding: 0.5rem;">Checks run after form completion</div>';
+            document.getElementById('checkSummary').textContent = '0 / 0';
+            // Reset slack
+            document.getElementById('slackFeed').innerHTML = '<div class="slack-channel"># kyc-review · 4 operators online</div><div style="color: var(--text-muted); font-size: 0.75rem; text-align: center; padding: 0.5rem;">Handoffs appear when compliance flags require human approval</div>';
+            // Reset audit
+            document.getElementById('auditLog').innerHTML = '<span style="color: var(--text-muted);"># waiting for agent to start…</span>';
+            // Reset stats
+            document.getElementById('statTime').textContent = '—';
+            document.getElementById('statFields').textContent = '0/7';
+            document.getElementById('statChecks').textContent = '0/6';
+            const outEl = document.getElementById('statOutcome');
+            outEl.textContent = '—';
+            outEl.style.fontSize = '1.4rem';
+            outEl.style.background = 'var(--kyc-gradient)';
+            outEl.style.webkitTextFillColor = 'transparent';
+            // Reset badge
+            document.querySelector('.badge.live').textContent = '● Standby';
+            document.getElementById('agentStatus').textContent = 'agent idle';
+        }
+
+        function downloadAudit() {
+            showToast('📋 Audit Exported', 'kyc-audit-' + Date.now() + '.json (signed)');
+        }
+
+        function showToast(title, message) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toastTitle').textContent = title;
+            document.getElementById('toastMessage').textContent = message;
+            toast.classList.add('show');
+            setTimeout(() => toast.classList.remove('show'), 3500);
+        }
+
+        init();
+    </script>
+</body>
+</html>
